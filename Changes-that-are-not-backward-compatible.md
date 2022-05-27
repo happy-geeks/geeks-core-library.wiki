@@ -1,5 +1,13 @@
 This page is for showing an overview of all changes per version that are not backward compatible, so that you know what you need to change if you want to update the GCL to a newer version.
 
+# v2.0.0 (May 27, 2022)
+* Upgraded from .NET 5 to .NET 6. To use this new version, you need to do a few things in your project:
+    1. Download the .NET 6 hosting bundle from [here](https://dotnet.microsoft.com/en-us/download/dotnet/thank-you/runtime-aspnetcore-6.0.5-windows-hosting-bundle-installer) and install it on the webserver(s) where you run your project.
+    1. Right click your project in Visual Studio or Rider and open the options. Then change the target Framework to .NET 6 and the language version to "C# latest minor (default)". In Visual Studio you might not have the option to change the language version, then you can do it by editing the csproj file manually and adding the following line to the first PropertyGroup element: `<LangVersion>default</LangVersion>`
+    1. Open the file `Startup.cs` in your project en check if it has a line that says `services.AddSession`. If that is the case, remove that line (the GCL does this now, so we don't have to add that line in every project anymore).
+If you don't remove this line, you will get the following exception: `Unable to resolve service for type 'Microsoft.Extensions.Caching.Distributed.IDistributedCache'`
+    1. Update all NuGet packages to the latest versions, including GeeksCoreLibrary.
+
 # v1.4.24 (May 05, 2022)
 * Changed `WiserItemsService.UpdateAsync` to now longer allow anyone to change the entity type of an item. It's really weird to change the entity type of an item in most cases, that should almost never happen. If you do really need to change the entity type, use the function `ChangeEntityTypeAsync` instead of `UpdateAsync`.
 

@@ -1,5 +1,8 @@
 This page is for showing an overview of all changes per version that are not backward compatible, so that you know what you need to change if you want to update the GCL to a newer version.
 
+# v2.2.8 (December 9, 2022)
+* Loading images with an ordering number, no longer orders by `id`. Instead, it orders by the `ordering` column of `wiser_itemfile`. This means that it's possible that some websites suddenly show different images by default. However, this functionality is not used very often, so it shouldn't happen often. This can easily be fixed by changing the order number you're loading, or by changing the ordering in the database.
+
 # v2.0.0 (May 27, 2022)
 * Upgraded from .NET 5 to .NET 6. To use this new version, you need to do a few things in your project:
     1. Download the .NET 6 hosting bundle from [here](https://dotnet.microsoft.com/en-us/download/dotnet/thank-you/runtime-aspnetcore-6.0.5-windows-hosting-bundle-installer) and install it on the webserver(s) where you run your project.

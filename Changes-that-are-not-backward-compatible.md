@@ -5,6 +5,8 @@ This page is for showing an overview of all changes per version that are not bac
     1. Download the .NET 7 hosting bundle and the SDK from [here](https://dotnet.microsoft.com/en-us/download/dotnet/7.0) and install them on the webserver(s) where you run your project. Also install the SDK on your development computer.
     1. Right click your project in Visual Studio or Rider and open the options. Then change the target Framework to .NET 7 and the language version to "C# latest minor (default)". In Visual Studio you might not have the option to change the language version, then you can do it by editing the csproj file manually and adding the following line to the first PropertyGroup element: `<LangVersion>default</LangVersion>`
     1. Update all NuGet packages to the latest versions, including GeeksCoreLibrary.
+    1. Check the workflow files in GitHub, if they contain a specific .NET version, you'll have to update them to use .NET 7.0.
+    1. The first time deploying the website after upgrading to .NET 7, you need to delete all files from the website folder, otherwise there is a big chance that the website will not start. This is caused by some .NET 6 dll files that might be leftover because the GitHub automatic deploy does not delete missing files, it only overwrites existing files.
 
 # v2.2.8 (December 9, 2022)
 * Loading images with an ordering number, no longer orders by `id`. Instead, it orders by the `ordering` column of `wiser_itemfile`. This means that it's possible that some websites suddenly show different images by default. However, this functionality is not used very often, so it shouldn't happen often. This can easily be fixed by changing the order number you're loading, or by changing the ordering in the database.

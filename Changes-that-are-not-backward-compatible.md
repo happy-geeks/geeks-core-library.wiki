@@ -1,5 +1,11 @@
 This page is for showing an overview of all changes per version that are not backward compatible, so that you know what you need to change if you want to update the GCL to a newer version.
 
+# v3.0.0 (March 3, 2023)
+* Upgraded from .NET 6 to .NET 7. To use this new version, you need to do a few things in your project:
+    1. Download the .NET 7 hosting bundle and the SDK from [here](https://dotnet.microsoft.com/en-us/download/dotnet/7.0) and install them on the webserver(s) where you run your project. Also install the SDK on your development computer.
+    1. Right click your project in Visual Studio or Rider and open the options. Then change the target Framework to .NET 7 and the language version to "C# latest minor (default)". In Visual Studio you might not have the option to change the language version, then you can do it by editing the csproj file manually and adding the following line to the first PropertyGroup element: `<LangVersion>default</LangVersion>`
+    1. Update all NuGet packages to the latest versions, including GeeksCoreLibrary.
+
 # v2.2.8 (December 9, 2022)
 * Loading images with an ordering number, no longer orders by `id`. Instead, it orders by the `ordering` column of `wiser_itemfile`. This means that it's possible that some websites suddenly show different images by default. However, this functionality is not used very often, so it shouldn't happen often. This can easily be fixed by changing the order number you're loading, or by changing the ordering in the database.
 

@@ -20,7 +20,7 @@ After you did this and cloned your new project to your computer, you should chan
 # Setting up automatic deployment for an GCL project
 We recommend the use of GitHub actions to automatically deploy your project during certain conditions. Here are the instructions to set this up the way we recommend. For now, this is only for Windows servers without docker (but that will probably change in the future).
 
-## 1. GitHub action runner
+## GitHub action runner
 To be able to setup a GitHub action runner, you will need to have admin permissions for your project, otherwise you won't have access to the `Settings` tab of your project on GitHub.
 
 ### Installing self hosted action runner

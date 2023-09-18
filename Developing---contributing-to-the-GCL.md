@@ -196,3 +196,6 @@ SELECT LAST_INSERT_ID() AS id;")]
 ```
 
 That is how you create a web component in the GCL that can be configured via the Template module of Wiser and rendered by the GCL website. For more information you can look at other components in the GCL or contact us.
+
+## Creating new version / nuget package
+TODO

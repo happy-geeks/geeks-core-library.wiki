@@ -1,5 +1,10 @@
 This page is for showing an overview of all changes per version that are not backward compatible, so that you know what you need to change if you want to update the GCL to a newer version.
 
+# v4.0.0 (September 5, 2023)
+* We split the GCL into multiple smaller packages. The things that have been split off from the base GCL are:
+  * The configurator component. This has become a private repository for Happy Horizon and is no longer publicly available.
+  * All payment service providers have been moved to separate projects and NuGet packages, so that we don't need to load all providers when most websites only need 1 or 2.
+
 # v3.0.0 (March 3, 2023)
 * Upgraded from .NET 6 to .NET 7. To use this new version, you need to do a few things in your project:
     1. Download the .NET 7 hosting bundle and the SDK from [here](https://dotnet.microsoft.com/en-us/download/dotnet/7.0) and install them on the webserver(s) where you run your project. Also install the SDK on your development computer.

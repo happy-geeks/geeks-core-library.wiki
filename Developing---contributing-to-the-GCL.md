@@ -103,4 +103,97 @@ public override string GetSettingsJson()
 Besides the main class we just described, you'll probably also need at least one service and possibly a controller. In general we use services in components for any code that needs to access a database, file system or any other external API or system, to keep the code separated. We also use services here for code that needs to be able to be accessed outside of the component (for example, other components/places sometimes need to know if a user is logged in, so we have functions for that in the `AccountsService` class of the `Account` component). 
 
 ### Settings
-All components have settings that the developer can set up, to decide how the component should behave, what query/queries it should execute, what HTML it should render etc.
+All components have settings that the developer can set up, to decide how the component should behave, what query/queries it should execute, what HTML it should render etc. These settings can then be changed by adding/editing the component in Wiser. Even if your component doesn't need any specific settings, you still need to follow the first steps.
+
+First you will need the settings model that we talked about earlier in this document. This model should have the name `[YourComponentName]CmsSettingsModel` and should be derived of `CmsSettings`. The `CmsSettings` class contains all base settings that every component needs to have. Then you need to add a setting for setting the ComponentMode of your component, this should always have a default value. Example:
+```C#
+public Account.ComponentModes ComponentMode { get; set; } = Account.ComponentModes.LoginSingleStep;
+````
+Next, you should add all the settings that you want your component to have. If you don't need any settings, then you're done. These settings should all be public properties with a getter and a setter. Every property needs to have the `CmsProperty` attribute. This attribute is to indicate how and where the setting should be rendered in Wiser, when a developer is using your component. Settings are divided into tabs and groups. When you edit a component in Wiser, you will see those tabs first. Each tab then contains one or more groups of settings. Each setting needs to have a tab and a group, otherwise it won't be visible in Wiser and developers can't edit it. Each setting should also have a PrettyName and a Description, to properly explain what the setting does and how it works.
+
+Once you have all your settings defined in the settings model, you need to think about whether these settings should have default values for different component modes. Our general rule of thumb is that when the developer adds a component to a page, this component should work immediately, without the developer having to change any settings. Developers can then change the layout and/or behavior of your component by changing these settings. This can be accomplished by having default settings. If your component has multiple modes, each mode will most likely need different default settings. (For example, the Account component has modes for logging in and for creating accounts. Both these modes need completely different HTML to work, so we set different HTML in the default settings for each mode.)
+
+To set up these default settings, you need to create a new model for each mode your component has. These models should have the following names: `[YourComponentName][YourComponentMode]SettingsModel` (for example: AccountCreateOrUpdateAccountSettingsModel). The class should be an `internal` class and should contain all the properties of settings with a default value (these properties should also be `internal`). If a setting has no value by default, then you don't need to add it to this model. Each property should then have the `DefaultValue` attribute with the default value for that setting and that component mode. Don't set the default value in the property itself, that won't work.
+
+Here's an example of such a model:
+```C#
+using System.ComponentModel;
+
+namespace GeeksCoreLibrary.Components.Account.Models;
+
+internal class AccountCreateOrUpdateAccountSettingsModel
+{
+    [DefaultValue(@"<!-- There must always be a element with ID GclAccountContainer{contentId}, all fields within are sent to the server via ajax, unless you also overwrite the TemplateJavascript. -->
+<div id='GclAccountContainer{contentId}'>
+    <jform id='GclCreateOrUpdateAccountForm{contentId}' method='POST'>
+        <div class='formPanel'>
+            <h2>[if({Account_UserId}>0)]Gegevens wijzigen[else]Account maken[endif]</h2>
+            {error}
+            {repeat:fields}
+            <div class='formRow'>
+                <label for='{property_name}{contentId}'>{display_name}</label>
+                <input type='{inputtype}' name='{property_name}' id='{property_name}{contentId}' value='{value:htmlencode}'>
+            </div>
+            {/repeat:fields}
+            <div class='formRow'>
+                <label for='new-password{contentId}'>Nieuw wachtwoord</label>
+                <input type='password' name='new-password' id='new-password{contentId}'>
+            </div>
+            <div class='formRow'>
+                <label for='new-password-confirmation{contentId}'>Nieuw wachtwoord herhalen</label>
+                <input type='password' name='new-password-confirmation' id='new-password-confirmation{contentId}'>
+            </div>
+            <div class='formRow'>
+                <button type='submit' class='btn btnSend'>Opslaan</button>
+            </div>
+        </div>
+    </jform>
+</div>")]
+    internal string Template { get; }
+
+    [DefaultValue(@"<!-- There must always be a element with ID GclAccountContainer{contentId}, all fields within are sent to the server via ajax, unless you also overwrite the TemplateJavascript. -->
+<div id='GclAccountContainer{contentId}'>
+    [if({isLoggedIn}=true)]
+    <p>Jouw account is aangemaakt en je ben automatisch ingelogd.</p>
+    [else]
+    <p>Jouw account is gewijzigd/aangemaakt.</p>
+    [endif]
+</div>")]
+    internal string TemplateSuccess { get; }
+
+    [DefaultValue(@"<div class='error'>
+    [if({errorType}=)]
+    <p>{error}</p>
+    [endif]
+    [if({errorType}=PasswordsNotTheSame)]
+    <p>Vul a.u.b. 2 keer hetzelfde wachtwoord in.</p>
+    [endif]
+    [if({errorType}=EmptyPassword)]
+    <p>Vul a.u.b. alle velden in.</p>
+    [endif]
+    [if({errorType}=PasswordNotSecure)]
+    <p>Wachtwoorden moeten minimaal 1 kleine letter, 1 hoofdletter en 1 cijfer bevatten en minimaal 8 tekens in totaal bevatten.</p>
+    [endif]
+    [if({errorType}=UserAlreadyExists)]
+    <p>Er bestaat al een gebruiker met deze gebruikersnaam en/of e-mailadres.</p>
+    [endif]
+    [if({errorType}=Server)]
+    <p>Er is een onbekende fout opgetreden. Probeer het a.u.b. nogmaals of neem contact op met ons.</p>
+    [endif]
+</div>")]
+    internal string TemplateError { get; }
+
+    [DefaultValue(@"INSERT INTO wiser_item (entity_type, moduleid, title, added_by) VALUES (?entityType, 600, ?login, 'website');
+SELECT LAST_INSERT_ID() AS id;")]
+    internal string CreateAccountQuery { get; }
+
+    [DefaultValue("UPDATE wiser_item SET title = ?login, changed_by = 'website' WHERE id = ?userId")]
+    internal string UpdateAccountQuery { get; }
+}
+```
+
+
+
+
+
+

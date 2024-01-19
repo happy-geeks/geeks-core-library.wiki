@@ -11,6 +11,10 @@ For the application pool you should change some settings; Set .NET version to `N
 
 ![image](https://github.com/happy-geeks/geeks-core-library/assets/35449373/baa72b3a-199a-4370-b804-a4700c593541)
 
+### Enabling "Long Paths"
+It may be a good idea to enable "Long Paths" on Windows Server machines, as checkout paths during a deploy might become very long, longer than Windows allows by default. This is especially true if your repository name is very long. This instruction by Microsoft can be used to enable the setting: [Maximum Path Length Limitation - Win32 apps](https://learn.microsoft.com/en-us/windows/win32/fileio/maximum-file-path-limitation?tabs=registry)
+A reboot is not required.
+
 # Using the GCL in other projects
 ## Creating a new website that uses the GCL
 We have created a template project on GitHub that can be used as a base for creating a new GCL website. This will have everything setup and configured to be able to quickly start developing a new website. This template can be [found here](https://github.com/happy-geeks/Gcl-Template). You can create a new project from it, by clicking the green button `Use this template` on the top right.

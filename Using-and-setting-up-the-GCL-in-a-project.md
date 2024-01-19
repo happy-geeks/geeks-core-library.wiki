@@ -13,6 +13,7 @@ For the application pool you should change some settings; Set .NET version to `N
 
 ### Enabling "Long Paths"
 It may be a good idea to enable "Long Paths" on Windows Server machines, as checkout paths during a deploy might become very long, longer than Windows allows by default. This is especially true if your repository name is very long. This instruction by Microsoft can be used to enable the setting: [Maximum Path Length Limitation - Win32 apps](https://learn.microsoft.com/en-us/windows/win32/fileio/maximum-file-path-limitation?tabs=registry)
+
 A reboot is not required.
 
 # Using the GCL in other projects

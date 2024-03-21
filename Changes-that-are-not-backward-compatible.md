@@ -1,5 +1,8 @@
 This page is for showing an overview of all changes per version that are not backward compatible, so that you know what you need to change if you want to update the GCL to a newer version.
 
+# v4.2.0 (March 21, 2024)
+* We added the column `parent_item_id` to the automatic aggregation tables. This column only gets added for new tables, not existing ones. So if you already this an aggregation table for wiser_item, then you need to add this column manually. See this PR: https://github.com/happy-geeks/geeks-core-library/pull/533
+
 # v4.0.0 (September 5, 2023)
 * We split the GCL into multiple smaller packages. The things that have been split off from the base GCL are:
   * The configurator component. This has become a private repository for Happy Horizon and is no longer publicly available.

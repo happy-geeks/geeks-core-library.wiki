@@ -1,6 +1,6 @@
 This page is for showing an overview of all changes per version that are not backward compatible, so that you know what you need to change if you want to update the GCL to a newer version.
 
-# v4.2.3 (April X, 2024)
+# v4.2.3 (April 18, 2024)
 * Made the function `GetInvoiceNumberFromRequest` from `IPaymentServiceProviderService.cs` async.
 
 # v4.2.0 (March 21, 2024)

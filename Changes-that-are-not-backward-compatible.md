@@ -2,7 +2,7 @@ This page is for showing an overview of all changes per version that are not bac
 
 # v4.2.5 (April 26, 2024)
 * Made the function `GetInvoiceNumberFromRequest` from `IPaymentServiceProviderService.cs` async.
-* Upgraded EVO PDF to version 10. This requires a new license if you use EVO PDF.
+* Upgraded EVO PDF to version 10. This requires a new license for Evo PDF, if you use it.
 
 # v4.2.0 (March 21, 2024)
 * We added the column `parent_item_id` to the automatic aggregation tables. This column only gets added for new tables, not existing ones. So if you already this an aggregation table for wiser_item, then you need to add this column manually. See this PR: https://github.com/happy-geeks/geeks-core-library/pull/533

@@ -1,5 +1,8 @@
 This page is for showing an overview of all changes per version that are not backward compatible, so that you know what you need to change if you want to update the GCL to a newer version.
 
+# 4.2.10 (May 28, 2024)
+* Not long ago, functionality was added for webshops that made it possible to setup payments without using the OrderProcess component. After some discussion we decided that we don't want this, because it makes the GCL harder to maintain and it has some security risks. Therefor we decided to remove that functionality again. It's now only possible to setup a checkout with payments via the OrderProcess component, like it was in the past.
+
 # v4.2.5 (April 26, 2024)
 * Made the function `GetInvoiceNumberFromRequest` from `IPaymentServiceProviderService.cs` async.
 * Upgraded EVO PDF to version 10. This requires a new license for Evo PDF, if you use it.

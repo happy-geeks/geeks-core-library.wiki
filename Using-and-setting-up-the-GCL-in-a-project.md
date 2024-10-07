@@ -20,7 +20,7 @@ A reboot is not required.
 ## Creating a new website that uses the GCL
 We have created a template project on GitHub that can be used as a base for creating a new GCL website. This will have everything setup and configured to be able to quickly start developing a new website. This template can be [found here](https://github.com/happy-geeks/Gcl-Template). You can create a new project from it, by clicking the green button `Use this template` on the top right.
 
-After you did this and cloned your new project to your computer, you should change the name of the directies and files from `Gcl-Template` to the name of your new project and also open the `Gcl-Template.csproj` file to change the name there as well.
+After you did this and cloned your new project to your computer, you should change the name of the directies and files from `Gcl-Template` to the name of your new project and also open the `Gcl-Template.csproj` and `Gcl-Template.sln` files to change the name there as well.
 
 # Setting up automatic deployment for an GCL project
 We recommend the use of GitHub actions to automatically deploy your project during certain conditions. Here are the instructions to set this up the way we recommend. For now, this is only for Windows servers without docker (but that will probably change in the future).
@@ -83,7 +83,7 @@ jobs:
     runs-on: self-hosted
 
     steps:
-    - uses: actions/checkout@v2
+    - uses: actions/checkout@v4
 
     - name: Restore dependencies
       run: dotnet restore
@@ -95,14 +95,14 @@ jobs:
       run: dotnet test --no-build --verbosity normal
       
     - name: Stop application pool
-      run: Stop-WebAppPool -Name ${{ secrets.APPLICATION_POOL_TEST }}
+      run: Stop-WebAppPool -Name ${{ vars.APPLICATION_POOL_TEST }}
 
     - name: dotnet publish 
-      run: dotnet publish -c Release -o "${{ secrets.PUBLISH_LOCATION_TEST }}" --self-contained true  -r win-x64 /p:EnvironmentName=Acceptance
+      run: dotnet publish -c Release -o "${{ vars.PUBLISH_LOCATION_TEST }}" --self-contained true  -r win-x64 /p:EnvironmentName=Acceptance
       
     - name: Start application pool
       if: ${{ always() }}
-      run: Start-WebAppPool -Name ${{ secrets.APPLICATION_POOL_TEST }}
+      run: Start-WebAppPool -Name ${{ vars.APPLICATION_POOL_TEST }}
 ```
 This workflow will trigger a deployment on any push to the branch `develop`.
 
@@ -112,9 +112,6 @@ name: Publish new releases to live environment
 
 on:
   push:
-    branches:
-      - master
-      - main
     tags:
     - v*
 
@@ -124,7 +121,7 @@ jobs:
     runs-on: self-hosted
 
     steps:
-    - uses: actions/checkout@v2
+    - uses: actions/checkout@v4
     
     - name: Restore dependencies
       run: dotnet restore
@@ -136,14 +133,14 @@ jobs:
       run: dotnet test --no-build --verbosity normal
       
     - name: Stop application pool
-      run: Stop-WebAppPool -Name ${{ secrets.APPLICATION_POOL_LIVE }}
+      run: Stop-WebAppPool -Name ${{ vars.APPLICATION_POOL_LIVE }}
 
     - name: dotnet publish 
-      run: dotnet publish -c Release -o "${{ secrets.PUBLISH_LOCATION_LIVE }}" --self-contained true  -r win-x64 /p:EnvironmentName=Live
+      run: dotnet publish -c Release -o "${{ vars.PUBLISH_LOCATION_LIVE }}" --self-contained true  -r win-x64 /p:EnvironmentName=Live
       
     - name: Start application pool
       if: ${{ always() }}
-      run: Start-WebAppPool -Name ${{ secrets.APPLICATION_POOL_LIVE }}
+      run: Start-WebAppPool -Name ${{ vars.APPLICATION_POOL_LIVE }}
 ```
 This workflow will trigger when a new tag has been created that starts with `v`.
 
@@ -161,3 +158,13 @@ Now click the button `Draft a new release` on the top-right. Then click `Choose 
 ![image](https://github.com/happy-geeks/geeks-core-library/assets/35449373/477ecc30-d9bd-45d3-b09e-9aef2981ace9)
 
 Then you can enter a title and description for the new release. We usually leave the title empty (it will use the tag name as title then) and we auto generate the description via the button `Generate release notes`. After using that button, you should always check if everything is correct and nothing is missing. Once that is done, you can use the `Publish release` button. If you have the workflows set up as described in [Setting up the workflows](#setting-up-the-workflows), this will automatically trigger a deploy to this environment.
+
+# Permissions (caching)
+The GCL had the option to cache the ouput of templates and components to HTML files, these will be saved in the directory `wwwroot/contentcache`. The GCL also caches all images that are loaded from the database, it will do this in the directory `wwwroot/contentfiles`. For this to work, the IIS application pool needs write permissions on these directories. You can set this up by doing the following:
+1. Right click the directory and choose `Properties`.
+1. Go to `Security` and click the `Edit` button: 
+![image](https://github.com/user-attachments/assets/d3bf5092-1734-453d-828c-1b0c14421160)
+1. Check the a line already exists with `IIS_IUSRS`. If it doesn't, add it by using the `Add` button, then type `IIS_IUSRS` in the text field, click the `Check names` button and click `OK`.
+![image](https://github.com/user-attachments/assets/f92e8264-2ec1-4ad7-a40f-dc7f102be545)
+1. Select the line with `IIS_IUSRS` and check the checkbox in the `Allow` column at the `Modify` row, then click `OK` twice.
+![image](https://github.com/user-attachments/assets/5cbc1ea3-4062-469f-aa6d-723493e37c66)

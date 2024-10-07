@@ -48,12 +48,15 @@ If you have an older Windows server, you might get the error `Could not create S
 
 After this is done, open the `Services` list of Windows, find the `GitHub Actions Runner` service and open it's properties. Then go to the tab `Log on` en change this to use `Local System Account` and finally restart the service. If you don't do this, the action runner will not have the correct permissions to do everything.
 
-### Setting up secrets
-The workflows we use, need to know the name of the application pools that the project runs in and the locations on the harddisk where the project is located. We add these values as secrets, so that we can use the same workflow files for all projects. So you should add secrets named `APPLICATION_POOL_TEST`, `APPLICATION_POOL_LIVE` (these should contain the full name of the corresponding application pools), `PUBLISH_LOCATION_TEST` and `PUBLISH_LOCATION_LIVE` (these should contain the absolute path of the root directory of the project, such as `C:\inetpub\wwwroot\mywebsite.com`). If you have more environments, such as an acceptance environment, you can add more secrets for those. Or if you have a separate server for each environment and the application pool names and project directories are the same on all servers, then you could only add 1 secret for the application pool and one for the project directory and use that for all deployments.
+### Setting up secrets/variables
+The workflows we use, need to know the name of the application pools that the project runs in and the locations on the harddisk where the project is located. We add these values as variables, so that we can use the same workflow files for all projects. So you should add variables named `APPLICATION_POOL_TEST`, `APPLICATION_POOL_LIVE` (these should contain the full name of the corresponding application pools), `PUBLISH_LOCATION_TEST` and `PUBLISH_LOCATION_LIVE` (these should contain the absolute path of the root directory of the project, such as `C:\inetpub\wwwroot\mywebsite.com`). If you have more environments, such as an acceptance environment, you can add more variables for those. Or if you have a separate server for each environment and the application pool names and project directories are the same on all servers, then you could only add 1 secret for the application pool and one for the project directory and use that for all deployments.
 
-To add these secrets, go to the `Settings` of your project on GitHub, then `Secrets` --> `Actions` and click the button `New repository secret`:
+To add these variables, go to the `Settings` of your project on GitHub, then `Secrets and variables` --> `Actions`, then go to the tab `Variables` and click the button `New repository variable`:
 
-![image](https://github.com/happy-geeks/geeks-core-library/assets/35449373/61817710-72d6-49ac-9ad9-8d7b3fa35d40)
+![image](https://github.com/user-attachments/assets/3a27e7c9-a9ff-4c46-bced-9773c98deb76)
+
+If you have any sensitive information, such as API keys or passwords, you should add them to the section secrets instead of variables.
+
 
 Please note that these secrets cannot be read anymore after adding. If you open then later, they will seem to be empty when they're not. This is because they're, well, secrets.
 

@@ -55,10 +55,7 @@ To add these variables, go to the `Settings` of your project on GitHub, then `Se
 
 ![image](https://github.com/user-attachments/assets/3a27e7c9-a9ff-4c46-bced-9773c98deb76)
 
-If you have any sensitive information, such as API keys or passwords, you should add them to the section secrets instead of variables.
-
-
-Please note that these secrets cannot be read anymore after adding. If you open then later, they will seem to be empty when they're not. This is because they're, well, secrets.
+If you have any sensitive information, such as API keys or passwords, you should add them to the section secrets instead of variables. But note that these secrets cannot be read anymore after adding (variables can). If you open then later, they will seem to be empty when they're not. This is because they're, well, secrets.
 
 ### Setting up the workflows
 You should set up one workflow for each environment. We usually have a test or acceptance and a live/production environment, which is 2 workflows. To add a new workflow, you can go to your project on GitHub, then `Actions` --> `New workflow`:
@@ -71,9 +68,9 @@ Then click on `set up a workflow yourself`:
 
 Then you can add your configuration for the workflow, to set up automatic deployment. What we usually do is to set it up so that any push to the `develop` branch will trigger a deployment to the test and/or acceptance environments and any new release will trigger a deployment to the live/production environment.
 
-Here is an example of a yml file to deploy to test/acceptance:
+Here is an example of a yml file to deploy to test:
 ```yml
-name: Publish new releases to Test environment
+name: Publish to test
 
 on:
   push:
@@ -101,13 +98,51 @@ jobs:
       run: Stop-WebAppPool -Name ${{ vars.APPLICATION_POOL_TEST }}
 
     - name: dotnet publish 
-      run: dotnet publish -c Release -o "${{ vars.PUBLISH_LOCATION_TEST }}" --self-contained true  -r win-x64 /p:EnvironmentName=Acceptance
+      run: dotnet publish -c Release -o "${{ vars.PUBLISH_LOCATION_TEST }}" --self-contained true  -r win-x64 /p:EnvironmentName=Test
       
     - name: Start application pool
       if: ${{ always() }}
       run: Start-WebAppPool -Name ${{ vars.APPLICATION_POOL_TEST }}
 ```
 This workflow will trigger a deployment on any push to the branch `develop`.
+
+An example for acceptance environment:
+```yml
+name: Publish to acceptance
+
+on:
+  push:
+    branches:
+      - staging
+
+jobs:
+  build:
+
+    runs-on: self-hosted
+
+    steps:
+    - uses: actions/checkout@v4
+
+    - name: Restore dependencies
+      run: dotnet restore
+      
+    - name: Build
+      run: dotnet build --no-restore
+      
+    - name: Test
+      run: dotnet test --no-build --verbosity normal
+      
+    - name: Stop application pool
+      run: Stop-WebAppPool -Name ${{ vars.APPLICATION_POOL_ACCEPTANCE }}
+
+    - name: dotnet publish 
+      run: dotnet publish -c Release -o "${{ vars.PUBLISH_LOCATION_ACCEPTANCE }}" --self-contained true  -r win-x64 /p:EnvironmentName=Acceptance
+      
+    - name: Start application pool
+      if: ${{ always() }}
+      run: Start-WebAppPool -Name ${{ vars.APPLICATION_POOL_ACCEPTANCE }}
+```
+This workflow will trigger a deployment on any push to the branch `staging`.
 
 And here is one for live/production:
 ```yml

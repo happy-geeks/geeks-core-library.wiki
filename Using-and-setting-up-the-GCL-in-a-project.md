@@ -146,7 +146,7 @@ This workflow will trigger a deployment on any push to the branch `staging`.
 
 And here is one for live/production:
 ```yml
-name: Publish new releases to live environment
+name: Publish to live
 
 on:
   push:

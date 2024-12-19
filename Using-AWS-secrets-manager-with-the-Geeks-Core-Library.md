@@ -158,7 +158,8 @@ If you want to see the details of a profile on your computer, you can use the fo
 aws configure list --profile ExampleProject
 ```
 
-## Using AWS Secrets Manager for projects that are not hosted in AWS
+## Adding a private key to AWS Secrets Manager
 TODO: This has not been tested yet, this will be updated later.
 
-
+## Using AWS Secrets Manager for projects that are not hosted in AWS
+TODO: This has not been tested yet, this will be updated later.

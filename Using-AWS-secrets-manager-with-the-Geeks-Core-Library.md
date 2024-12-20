@@ -140,7 +140,7 @@ After installing the CLI, open a terminal on your computer and run the following
 ```
 aws configure --profile [MyApplication]
 ```
-Replace `[MyApplication]` with the name of your application. This has to be the same name as you used in the `AwsSecretsManagerSettings.ProfileName` property in the appsettings of your project. Then you will be asked to enter some values:
+Replace `[MyApplication]` with the name of your application. This has to be the same name as you used in the `AwsSecretsManagerSettings.ProfileName` property in the appsettings of your project. (NOTE: This name is case sensitive, so make sure you use the exact same name.) Then you will be asked to enter some values:
 * `AWS Access Key ID`: You should have gotten this value from your IT department or whoever manages your AWS account.
 * `AWS Secret Access Key`: You should have gotten this value from your IT department or whoever manages your AWS account.
 * `Default region name`: The region that your application runs in on AWS. For Happy Horizon this is `eu-central-1` by default.

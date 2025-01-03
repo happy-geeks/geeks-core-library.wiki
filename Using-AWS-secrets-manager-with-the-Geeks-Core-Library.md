@@ -159,7 +159,39 @@ aws configure list --profile ExampleProject
 ```
 
 ## Adding a private key to AWS Secrets Manager
-TODO: This has not been tested yet, this will be updated later.
+If you want to use a private key (file), this can also be done using AWS Secrets Manager.
+
+### Steps to add the Private Key
+1. Create a new secret in AWS Secrets Manager with a name like `[environment]/rds-proxy-private-key`.
+1. Paste the contents of the private key into the secret as plaintext.
+1. The secret will look like this:
+```yaml
+-----BEGIN RSA PRIVATE KEY----- 
+(key contents) thaaaaaat willllll haaa
+aaave multipleeeeeee lineeeeeeeeeeeess
+-----END RSA PRIVATE KEY-----
+```
+
+### Configuring the application
+Within the `appsettings-secrets.json` file for the environment you want to use it in, add the following configuration under `GCL:DatabaseSshSettings`:
+```json
+"RetrievePrivateKeyFromAwsSecretsManager": true
+```
+
+The `DatabaseSshSettings` settings object will, for example, look like this:
+```json
+"DatabaseSshSettings": {
+    "Host": "12.34.567.89",
+    "Port": 22,
+    "Username": "xxx",
+    "RetrievePrivateKeyFromAwsSecretsManager": true,
+    "PrivateKeyPassphrase": "xxx",
+    "ExpectedFingerPrint": "xxx"
+}
+```
+
+### Runtime behavior
+When the application runs, the GCL will retrieve the private key secret at runtime from AWS Secrets Manager. The retrieved private key will then be used just as if it were a physical .pem file.
 
 ## Using AWS Secrets Manager for projects that are not hosted in AWS
 TODO: This has not been tested yet, this will be updated later.

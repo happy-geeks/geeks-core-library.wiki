@@ -161,7 +161,7 @@ aws configure list --profile ExampleProject
 ## Adding a private key to AWS Secrets Manager
 If you want to use a private key (file), this can also be done using AWS Secrets Manager.
 
-### Steps to add the Private Key
+### Steps to add the private key
 1. Create a new secret in AWS Secrets Manager with a name like `[environment]/rds-proxy-private-key`.
 1. Paste the contents of the private key into the secret as plaintext.
 1. The secret will look like this:

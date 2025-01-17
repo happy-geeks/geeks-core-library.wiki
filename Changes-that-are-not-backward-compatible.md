@@ -1,5 +1,8 @@
 This page is for showing an overview of all changes per version that are not backward compatible, so that you know what you need to change if you want to update the GCL to a newer version.
 
+# 5.0.2501.2 (January 17, 2025)
+* Moved cache directories to outside the `wwwroot`. This is needed because .NET 9 is stricter with loading static files. The cached html files that the GCL generates often have too long paths, which causes issues now. .NET 7 was more lenient with that. But it didn't make much sense that we had the cache files there anyway; The `wwwroot` is publicly accessible, but cache files shouldn't be.
+
 # 5.0.2501.1 (January 17, 2025)
 * Upgrade to .NET 9.
 

@@ -198,7 +198,9 @@ Now click the button `Draft a new release` on the top-right. Then click `Choose 
 Then you can enter a title and description for the new release. We usually leave the title empty (it will use the tag name as title then) and we auto generate the description via the button `Generate release notes`. After using that button, you should always check if everything is correct and nothing is missing. Once that is done, you can use the `Publish release` button. If you have the workflows set up as described in [Setting up the workflows](#setting-up-the-workflows), this will automatically trigger a deploy to this environment.
 
 # Permissions (caching)
-The GCL had the option to cache the ouput of templates and components to HTML files, these will be saved in the directory `wwwroot/contentcache`. The GCL also caches all images that are loaded from the database, it will do this in the directory `wwwroot/contentfiles`. For this to work, the IIS application pool needs write permissions on these directories. You can set this up by doing the following:
+The GCL had the option to cache the output of templates and components to HTML files. The GCL also caches all images that are loaded from the database. To make this work, the IIS application pool needs to have permissions to write files into certain directories. For GCL versions 5.0.2501.1 and later, this is the `App_Data` directory (which should contain the subdirectories `OutputCache` and `FilesCache`), which is located in the root of the website. Older versions of the GCL use the directories `wwwroot/contentcache` and `wwwroot/contentfiles` for that.
+
+You can set this up by doing the following:
 1. Right click the directory and choose `Properties`.
 1. Go to `Security` and click the `Edit` button: 
 ![image](https://github.com/user-attachments/assets/d3bf5092-1734-453d-828c-1b0c14421160)

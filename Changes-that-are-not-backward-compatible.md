@@ -1,5 +1,8 @@
 This page is for showing an overview of all changes per version that are not backward compatible, so that you know what you need to change if you want to update the GCL to a newer version.
 
+# 5.0.250x.x (To be determined)
+* Some time ago, we added functionality to secure/protect files in our database, via the column `protected`. If this column is set to `1`, then that particular file can only be loaded via (temporary) encrypted IDs, to prevent them from being publicly accessible. However, we almost never used this functionality and it was disabled by default. Since this version, we enable this security by default for all files, except images, videos and HTML files. In Wiser we added a new manual migration that you should execute when you are ready to enable this protection for all previously existing files. In most cases this can be executed safely, except when your website offers files for download, other than images or videos. In that case you will have to set `protected` back to `0` for those files, so make sure you do your research _before_ you run this migration in Wiser. You can run this migration via the admin module of Wiser, via the new `Migrations` tab.
+
 # 5.0.2501.2 (January 17, 2025)
 * Moved cache directories to outside the `wwwroot`. This is needed because .NET 9 is stricter with loading static files. The cached html files that the GCL generates often have too long paths, which causes issues now. .NET 7 was more lenient with that. But it didn't make much sense that we had the cache files there anyway; The `wwwroot` is publicly accessible, but cache files shouldn't be.
 

@@ -49,7 +49,7 @@ If you have an older Windows server, you might get the error `Could not create S
 After this is done, open the `Services` list of Windows, find the `GitHub Actions Runner` service and open it's properties. Then go to the tab `Log on` en change this to use `Local System Account` and finally restart the service. If you don't do this, the action runner will not have the correct permissions to do everything.
 
 ### Setting up secrets/variables
-The workflows we use, need to know the name of the application pools that the project runs in and the locations on the harddisk where the project is located. We add these values as variables, so that we can use the same workflow files for all projects. So you should add variables named `APPLICATION_POOL_TEST`, `APPLICATION_POOL_LIVE` (these should contain the full name of the corresponding application pools), `PUBLISH_LOCATION_TEST` and `PUBLISH_LOCATION_LIVE` (these should contain the absolute path of the root directory of the project, such as `C:\inetpub\wwwroot\mywebsite.com`). If you have more environments, such as an acceptance environment, you can add more variables for those. Or if you have a separate server for each environment and the application pool names and project directories are the same on all servers, then you could only add 1 secret for the application pool and one for the project directory and use that for all deployments.
+The workflows we use, need to know the name of the application pools that the project runs in and the locations on the harddisk where the project is located. We add these values as variables, so that we can use the same workflow files for all projects. So you should add variables named `APPLICATION_POOL_TEST`, `APPLICATION_POOL_LIVE` (these should contain the full name of the corresponding application pools), `PUBLISH_LOCATION_TEST` and `PUBLISH_LOCATION_LIVE` (these should contain the absolute path of the root directory of the project, such as `C:\inetpub\wwwroot\mywebsite.com`). If you have more environments, such as an acceptance environment, you can add more variables for those. Or if you have a separate server for each environment and the application pool names and project directories are the same on all servers, then you could only add 1 variable for the application pool and one for the project directory and use that for all deployments.
 
 To add these variables, go to the `Settings` of your project on GitHub, then `Secrets and variables` --> `Actions`, then go to the tab `Variables` and click the button `New repository variable`:
 
@@ -58,7 +58,7 @@ To add these variables, go to the `Settings` of your project on GitHub, then `Se
 If you have any sensitive information, such as API keys or passwords, you should add them to the section secrets instead of variables. But note that these secrets cannot be read anymore after adding (variables can). If you open then later, they will seem to be empty when they're not. This is because they're, well, secrets.
 
 ### Setting up the workflows
-You should set up one workflow for each environment. We usually have a test or acceptance and a live/production environment, which is 2 workflows. To add a new workflow, you can go to your project on GitHub, then `Actions` --> `New workflow`:
+You should set up one workflow for each environment. We usually have a test, acceptance and a live/production environment, which is 3 workflows. To add a new workflow, you can go to your project on GitHub, then `Actions` --> `New workflow`:
 
 ![image](https://github.com/happy-geeks/geeks-core-library/assets/35449373/2d905342-b762-40a0-be3b-91c4ad416406)
 
@@ -66,145 +66,6 @@ Then click on `set up a workflow yourself`:
 
 ![image](https://github.com/happy-geeks/geeks-core-library/assets/35449373/2535469f-ca1c-4bec-abeb-040265f4f282)
 
-Then you can add your configuration for the workflow, to set up automatic deployment. What we usually do is to set it up so that any push to the `develop` branch will trigger a deployment to the test and/or acceptance environments and any new release will trigger a deployment to the live/production environment.
+Then you can add your configuration for the workflow, to set up automatic deployment. What we usually do is to set it up so that any push to the `develop` branch will trigger a deployment to the test, the `staging` branch will trigger a deploy to acceptance and any new release will trigger a deployment to the live/production environment.
 
-Here is an example of a yml file to deploy to test:
-```yml
-name: Publish to test
-
-on:
-  push:
-    branches:
-      - develop
-
-jobs:
-  build:
-
-    runs-on: self-hosted
-
-    steps:
-    - uses: actions/checkout@v4
-
-    - name: Restore dependencies
-      run: dotnet restore
-      
-    - name: Build
-      run: dotnet build --no-restore
-      
-    - name: Test
-      run: dotnet test --no-build --verbosity normal
-      
-    - name: Stop application pool
-      run: Stop-WebAppPool -Name ${{ vars.APPLICATION_POOL_TEST }}
-
-    - name: dotnet publish 
-      run: dotnet publish -c Release -o "${{ vars.PUBLISH_LOCATION_TEST }}" --self-contained true  -r win-x64 /p:EnvironmentName=Test
-      
-    - name: Start application pool
-      if: ${{ always() }}
-      run: Start-WebAppPool -Name ${{ vars.APPLICATION_POOL_TEST }}
-```
-This workflow will trigger a deployment on any push to the branch `develop`.
-
-An example for acceptance environment:
-```yml
-name: Publish to acceptance
-
-on:
-  push:
-    branches:
-      - staging
-
-jobs:
-  build:
-
-    runs-on: self-hosted
-
-    steps:
-    - uses: actions/checkout@v4
-
-    - name: Restore dependencies
-      run: dotnet restore
-      
-    - name: Build
-      run: dotnet build --no-restore
-      
-    - name: Test
-      run: dotnet test --no-build --verbosity normal
-      
-    - name: Stop application pool
-      run: Stop-WebAppPool -Name ${{ vars.APPLICATION_POOL_ACCEPTANCE }}
-
-    - name: dotnet publish 
-      run: dotnet publish -c Release -o "${{ vars.PUBLISH_LOCATION_ACCEPTANCE }}" --self-contained true  -r win-x64 /p:EnvironmentName=Acceptance
-      
-    - name: Start application pool
-      if: ${{ always() }}
-      run: Start-WebAppPool -Name ${{ vars.APPLICATION_POOL_ACCEPTANCE }}
-```
-This workflow will trigger a deployment on any push to the branch `staging`.
-
-And here is one for live/production:
-```yml
-name: Publish to live
-
-on:
-  push:
-    tags:
-    - v*
-
-jobs:
-  build:
-
-    runs-on: self-hosted
-
-    steps:
-    - uses: actions/checkout@v4
-    
-    - name: Restore dependencies
-      run: dotnet restore
-      
-    - name: Build
-      run: dotnet build --no-restore
-      
-    - name: Test
-      run: dotnet test --no-build --verbosity normal
-      
-    - name: Stop application pool
-      run: Stop-WebAppPool -Name ${{ vars.APPLICATION_POOL_LIVE }}
-
-    - name: dotnet publish 
-      run: dotnet publish -c Release -o "${{ vars.PUBLISH_LOCATION_LIVE }}" --self-contained true  -r win-x64 /p:EnvironmentName=Live
-      
-    - name: Start application pool
-      if: ${{ always() }}
-      run: Start-WebAppPool -Name ${{ vars.APPLICATION_POOL_LIVE }}
-```
-This workflow will trigger when a new tag has been created that starts with `v`.
-
-# Creating new live/production releases
-This will explain how we, at Happy Horizon, create new releases for our projects. If you're an employee of Happy Horizon you need to follow these guidelines, otherwise it's of course up to you.
-
-First you should edit any `.csproj` file in your project and increase the version number there. Then commit and push this to the `develop` branch. After that, merge everything from `develop` to `main`.
-
-Next, open your project on GitHub and go to `Code` (which is the first and default tab). Make sure the branch `main` is selected (which is should be by default) and then click on `Releases` on the sidebar:
-
-![image](https://github.com/happy-geeks/geeks-core-library/assets/35449373/e4ed4439-fe71-4f55-8f28-6cc2e33c9be1)
-
-Now click the button `Draft a new release` on the top-right. Then click `Choose a tag` and enter the letter `v`, followed by the new version number (for exampple: `v1.2.3`) and click `+ Create new tag: v1.2.3 on publish`:
-
-![image](https://github.com/happy-geeks/geeks-core-library/assets/35449373/477ecc30-d9bd-45d3-b09e-9aef2981ace9)
-
-Then you can enter a title and description for the new release. We usually leave the title empty (it will use the tag name as title then) and we auto generate the description via the button `Generate release notes`. After using that button, you should always check if everything is correct and nothing is missing. Once that is done, you can use the `Publish release` button. If you have the workflows set up as described in [Setting up the workflows](#setting-up-the-workflows), this will automatically trigger a deploy to this environment.
-
-# Permissions (caching)
-The GCL had the option to cache the output of templates and components to HTML files. The GCL also caches all images that are loaded from the database. To make this work, the IIS application pool needs to have permissions to write files into certain directories. For GCL versions 5.0.2501.1 and later, this is the `App_Data` directory (which should contain the subdirectories `OutputCache` and `FilesCache`), which is located in the root of the website. Older versions of the GCL use the directories `wwwroot/contentcache` and `wwwroot/contentfiles` for that.
-
-You can set this up by doing the following:
-1. Right click the directory and choose `Properties`.
-1. Go to `Security` and click the `Edit` button: 
-![image](https://github.com/user-attachments/assets/d3bf5092-1734-453d-828c-1b0c14421160)
-1. Check the a line already exists with `IIS_IUSRS`. If it doesn't, add it by using the `Add` button, then type `IIS_IUSRS` in the text field, click the `Check names` button and click `OK`.
-![image](https://github.com/user-attachments/assets/f92e8264-2ec1-4ad7-a40f-dc7f102be545)
-1. Select the line with `IIS_IUSRS` and check the checkbox in the `Allow` column at the `Modify` row, then click `OK` twice.
-![image](https://github.com/user-attachments/assets/5cbc1ea3-4062-469f-aa6d-723493e37c66)
+Examples for these deployment workflows can [be found here](https://github.com/happy-geeks/.github).

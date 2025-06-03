@@ -1,6 +1,9 @@
 This page is for showing an overview of all changes per version that are not backward compatible, so that you know what you need to change if you want to update the GCL to a newer version.
 
-# 5.x.250x.x (To be determined)
+# 5.3.2506.1 (June 3, 2025)
+* Removed the legacy `WriteToTrace` function from the `CmsComponent` class. If you have a GCL module that uses this class, you should replace all `WriteToTrace` calls with calls to functions from `ILogger`.
+
+# 5.2.2503.3 (Match 11, 2025)
 * Some time ago, we added functionality to secure/protect files in our database, via the column `protected`. If this column is set to `1`, then that particular file can only be loaded via (temporary) encrypted IDs, to prevent them from being publicly accessible. However, we almost never used this functionality and it was disabled by default. Since this version, we enable this security by default for all files, except images, videos and HTML files. In Wiser we added a new manual migration that you should execute when you are ready to enable this protection for all previously existing files. In most cases this can be executed safely, except when your website offers files for download, other than images or videos. In that case you will have to set `protected` back to `0` for those files, so make sure you do your research _before_ you run this migration in Wiser. You can run this migration via the admin module of Wiser, via the new `Migrations` tab.
 
 # 5.2.2503.1 (March 5, 2025)

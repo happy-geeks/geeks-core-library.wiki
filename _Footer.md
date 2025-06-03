@@ -1,0 +1,1 @@
+﻿GeeksCoreLibrary is made and maintained by [Happy Horizon](https://happyhorizon.com/), located in Eindhoven, The Netherlands.
